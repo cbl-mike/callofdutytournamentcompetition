@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CODM Squad Championship</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--y:#f5e01a;--bg:#0c0e0b;--panel:#171a14;--line:#333828}
+html{scroll-behavior:smooth}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#eeede4;font:16px/1.55 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;line-height:1;margin:0 0 16px}h1{font-size:clamp(3rem,9vw,7rem)}h2{font-size:clamp(2.2rem,5vw,3.5rem)}
+nav{position:fixed;top:0;width:100%;z-index:9;display:flex;gap:18px;flex-wrap:wrap;padding:12px 5vw;background:#0c0e0bdd;backdrop-filter:blur(8px)}
+nav a{color:#fff;text-decoration:none;font-weight:600}nav a:hover{color:var(--y)}
+.full{min-height:100vh;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:90px 5vw 8vh;isolation:isolate}
+.full:before{content:"";position:absolute;inset:0;z-index:-2;background:url(hero.jpg) center/cover;animation:zoom 18s ease-in-out infinite alternate}
+.full:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0c0e0b22 30%,var(--bg))}
+@keyframes zoom{to{transform:scale(1.12)}}
+section.pad{padding:90px 5vw;max-width:1280px;margin:auto}
+.btn,button{display:inline-block;background:var(--y);color:#111;border:0;padding:12px 22px;font:700 1rem Barlow,sans-serif;text-decoration:none;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);margin:4px;transition:transform .2s}
+button:hover,.btn:hover{transform:translateY(-3px)}.danger{background:#d9452f;color:#fff}
+input,select{width:100%;padding:12px;margin:5px 0;background:#0c0e0bcc;border:1px solid var(--line);color:#fff;font:inherit}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);padding:16px;transition:transform .25s,border-color .25s}
+.card:hover{border-color:var(--y);transform:translateY(-4px)}.card img{width:calc(100% + 32px);margin:-16px -16px 12px;aspect-ratio:16/9;object-fit:cover}
+.sub{border-top:1px solid var(--line);padding:6px 0;display:flex;justify-content:space-between;gap:8px}
+.reveal{opacity:0;transform:translateY(40px);transition:.7s}.reveal.in{opacity:1;transform:none}
+.box{background:#12150fee;border:1px solid var(--line);padding:24px;width:min(420px,100%)}
+#room .two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))}
+#map{position:relative;cursor:crosshair}#map img{width:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-100%);background:var(--y);color:#111;font:700 12px Barlow;padding:2px 6px;white-space:nowrap;pointer-events:none}
+#log{height:340px;overflow:auto;background:#090a08;padding:10px;overflow-wrap:anywhere}
+#err{position:fixed;bottom:12px;left:5vw;right:5vw;z-index:10;background:#d9452f;padding:12px;margin:0}#err:empty{display:none}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}.reveal{opacity:1;transform:none}}
+</style>
+<nav><a href="#top">Home</a><a href="#how">How to enter</a><a href="#slots">Slots</a><a href="#register">Register</a><a href="#login">Login</a><a href="#admin">Admin</a><a href="#donate">Donate</a></nav>
+<p id="err" role="alert"></p>
+<main id="public">
+<header class="full" id="top"><div><h1>Squad up.<br>Drop in.</h1><p>24 squads. 4 players each. GHC 150 per team.</p><a class="btn" href="#register">Register your squad</a><a class="btn" href="#login">Player login</a></div></header>
+<section class="pad reveal" id="how"><h2>How to enter</h2><div class="grid">
+<div class="card"><h3>1. Register four players</h3>Enter your team name, real names and COD usernames.</div>
+<div class="card"><h3>2. Pay GHC 150</h3>Pay securely with mobile money or card through Paystack.</div>
+<div class="card"><h3>3. Get your slot</h3>Your slot is given once payment is confirmed. The organiser may review some teams first.</div>
+<div class="card"><h3>Private team chat</h3>Team messages and map pins are encrypted. The admin cannot read them. Public chat is seen by all approved players.</div></div></section>
+<section class="pad" id="slots" style="text-align:center"><h1 id="count">…</h1><h2>slots available out of 24</h2><p id="regstate"></p></section>
+<section class="pad reveal" id="register"><h2>Register your squad</h2><form id="reg"><input name="team" placeholder="Team name" required maxlength="30"><input name="phone" type="tel" placeholder="Captain's contact number" required><input name="email" type="email" placeholder="Captain's email" required><div class="grid" id="subs"></div><p>Player 1 is the captain and should register on their own phone.</p><button>Pay GHC 150</button></form></section>
+<section class="full" id="login"><form class="box" id="lf"><h2>Player login</h2><input id="code" placeholder="Your full login code" required autocomplete="off"><button>Enter team room</button><p>Your code locks to the first device that uses it.</p></form></section>
+<section class="pad reveal" id="admin"><h2>Admin</h2><form class="box" id="af"><input id="pw" type="password" placeholder="Admin password" required><button>Open admin room</button></form></section>
+<section class="pad reveal" id="donate"><h2>Support the tournament</h2><form class="box" id="df"><p><button type="button" data-g="10">GHC 10</button><button type="button" data-g="20">GHC 20</button><button type="button" data-g="50">GHC 50</button></p><input id="gift" type="number" min="1" max="10000" step="0.01" placeholder="Other amount (GHC)" required><input id="gname" placeholder="Your name (optional)" maxlength="30"><input id="gmail" type="email" placeholder="Your email" required><button>Donate</button><p>Donations do not reserve a slot.</p></form></section>
+</main>
+<main id="room" hidden><section class="pad"><button id="out">Log out</button><img src="banner.jpg" alt="" style="width:100%;max-height:320px;object-fit:cover"><div id="info"></div>
+<div id="ap" hidden><h2>Command centre</h2><div class="grid" id="stats"></div>
+<p><button data-a="toggle" id="tog"></button><button data-a="auto" id="auto"></button><button data-a="clearPublic">Clear public chat</button><button data-a="csv">Download all teams (CSV)</button></p>
+<form id="nf"><input id="notice" placeholder="Announcement to all teams (send empty to remove)" maxlength="120"><button>Post announcement</button></form>
+<h2>Admin map</h2><p>Tap to add a marker that every approved team sees.</p><div id="amap" style="position:relative;max-width:720px;cursor:crosshair"><img src="map.jpg" alt="Map" style="width:100%;display:block"><div id="apins"></div></div><button data-a="clearMarks">Clear markers</button>
+<h2>The 24 slots</h2><input id="find" placeholder="Search team, player or phone"><div class="grid" id="aslots"></div>
+<h2>Waiting and kicked teams</h2><div class="grid" id="others"></div><h2>Donations</h2><div id="dons"></div><h2>Ban list</h2><div id="bans"></div></div>
+<div class="two" id="play"><div><h2>Drop map</h2><p>Tap the map to mark where you want to land. Only your team sees it.</p><div id="map"><img src="map.jpg" alt="Battle royale map"><div id="pins"></div></div></div>
+<div><h2>Chat</h2><select id="mode"><option value="team">My team only (private)</option><option value="public">Public: all teams</option></select><div id="log"></div><form id="cf"><input id="text" placeholder="Message" maxlength="300" required><button>Send</button></form></div></div></section></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
+const dev=localStorage.dev||(localStorage.dev=rand(16));
+let full=localStorage.full||'',pw='',inRoom=false,last='';
+const key=()=>full.split('.')[1]||'';
+const aes=()=>crypto.subtle.importKey('raw',new Uint8Array(key().match(/../g).map(h=>parseInt(h,16))),'AES-GCM',false,['encrypt','decrypt']);
+const b64=a=>btoa(String.fromCharCode(...a)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function seal(o){if(!key())throw Error('Log in with your full code (with the dot) to use team chat.');const iv=crypto.getRandomValues(new Uint8Array(12));return'e:'+b64(iv)+':'+b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(),new TextEncoder().encode(JSON.stringify(o)))))}
+async function unseal(t){try{const[,iv,d]=t.split(':');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(iv)},await aes(),un(d))))}catch{return{t:'(locked: use your full login code)'}}}
+async function api(url,body){
+  const r=await fetch('/api/'+url,{method:body?'POST':'GET',headers:{'x-device':dev,'x-code':full.split('.')[0],'x-admin':/^[ -~]*$/.test(pw)?pw:''},body:body&&JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error),{s:r.status});return d;
+}
+const err=m=>{$('#err').textContent=m;clearTimeout(err.t);err.t=setTimeout(()=>$('#err').textContent='',6000)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}));
+const watch=()=>document.querySelectorAll('.reveal:not(.in)').forEach(e=>io.observe(e));
+$('#subs').innerHTML=[1,2,3,4].map(i=>`<div class="card">Player ${i}<input class="real" placeholder="Real name" required maxlength="30"><input class="cod" placeholder="COD username" required maxlength="30"></div>`).join('');
+function room(on){inRoom=on;last='';$('#ap').hidden=true;data=null;$('#public').hidden=on;$('nav').hidden=on;$('#room').hidden=!on;$('#info').innerHTML=$('#log').innerHTML=$('#pins').innerHTML='';scrollTo(0,0);refresh()}
+const act=(t,a,p,l)=>`<button class="${/kick|reject/.test(a)?'danger':''}" data-t="${t}" data-a="${a}" data-p="${p}">${l}</button>`;
+async function draw(d){
+  $('#play').hidden=!!pw||d.status!=='approved';
+  $('#ap').hidden=!pw;if(pw)return drawAdmin(d);
+  $('#info').innerHTML=`<h2>${esc(d.team)}</h2><p>${d.status==='approved'?'Slot '+d.slot:d.status==='unpaid'?'Payment not received yet. <button id="paynow">Pay GHC 150</button>':'Payment received. Waiting for the admin to give you a slot.'}</p><p>Your full login code (save it): <b>${esc(full)}</b></p><div class="grid">${d.players.map(p=>`<div class="card">${p.online?'🟢':'⚪'} <b>${esc(p.cod)}</b><br>${esc(p.real)} ${p.kicked?'(removed)':''}${p.code&&p.cod!==d.you&&key()?'<br>Send them this code: <b>'+p.code+'.'+esc(key())+'</b>':''}</div>`).join('')}</div>`;
+  if(d.notice)$('#info').innerHTML+=`<p class="card">📢 ${esc(d.notice)}</p>`;
+  const pins={},lines=[],want=$('#mode').value;
+  for(const m of d.msgs){
+    const priv=m.room!=='public',o=priv?await unseal(m.text):{t:m.text};
+    if(priv&&typeof o.x==='number'){pins[m.from]=o;continue}
+    if(priv===(want==='team'))lines.push(`<p><b>${esc(m.from)}</b> <small>${esc(m.team)}</small><br>${esc(o.t)}</p>`);
+  }
+  $('#pins').innerHTML=Object.entries(pins).map(([n,p])=>`<span class="pin" style="left:${+p.x}%;top:${+p.y}%">${esc(n)}</span>`).join('')+marks(d.marks);
+  $('#log').innerHTML=lines.join('');$('#log').scrollTop=1e9;
+}
+const marks=m=>m.map(p=>`<span class="pin" style="left:${+p.x}%;top:${+p.y}%;background:#d9452f;color:#fff">${esc(p.label)}</span>`).join('');
+let data;
+const card=t=>`<div class="card">${t.slot?'<img src="banner.jpg" alt=""><h3>Slot '+t.slot+': ':'<h3>'}${esc(t.name)}</h3>${t.status}${t.muted?', muted':''}, ${t.players.some(p=>p.online)?'🟢 active':'⚪ inactive'}<br>Phone ${esc(t.phone)}<br>Transaction ${esc(t.txn)}<br>${t.status==='pending'?act(t.id,'approve','','Approve payment')+act(t.id,'reject','','Reject'):''}${t.status==='unpaid'?act(t.id,'approve','','Approve without payment'):''}${t.status==='approved'?act(t.id,'move','','Move slot')+act(t.id,'unapprove','','Remove from slot')+act(t.id,'mute','',t.muted?'Unmute':'Mute'):''}${act(t.id,'rename','','Rename')}${t.status==='kicked'?'':act(t.id,'kickTeam','','Kick team')}${act(t.id,'restore','','Restore / unban')}${act(t.id,'delete','','Delete')}${t.players.map((p,i)=>`<div class="sub"><span>${p.online?'🟢':'⚪'} ${esc(p.cod)} (${esc(p.real)})<br><small>Code ${p.code}</small> ${p.kicked?'<b>KICKED</b>':''}</span></div>${act(t.id,'editPlayer',i,'Edit')}${act(t.id,'reset',i,'Reset device')}${p.kicked?'':act(t.id,'kickPlayer',i,'Kick')}`).join('')}</div>`;
+function drawAdmin(d){
+  data=d;$('#info').innerHTML='';
+  const ok=d.teams.filter(t=>t.status==='approved'),q=$('#find').value.toLowerCase();
+  const hit=t=>!q||[t.name,t.phone,...t.players.flatMap(p=>[p.real,p.cod])].join(' ').toLowerCase().includes(q);
+  $('#stats').innerHTML=[['Slots filled',ok.length+' / 24'],['Slots empty',24-ok.length],['Paid, awaiting slot',d.teams.filter(t=>t.status==='pending').length],['Fees paid online','GHC '+d.teams.filter(t=>t.paid).length*150],['Donations','GHC '+d.donations.reduce((n,g)=>n+g.amount,0)/100],['Players active',d.teams.flatMap(t=>t.players).filter(p=>p.online).length]].map(([a,b])=>`<div class="card">${a}<h2>${b}</h2></div>`).join('');
+  $('#tog').textContent=d.open?'Close registration':'Open registration';
+  $('#auto').textContent=d.auto?'Slots: AUTOMATIC (switch to manual)':'Slots: MANUAL (switch to automatic)';
+  $('#dons').innerHTML=d.donations.map(g=>`<div class="sub"><span>${esc(g.name)}</span><b>GHC ${g.amount/100}</b></div>`).join('')||'None yet.';
+  $('#apins').innerHTML=marks(d.marks);
+  $('#aslots').innerHTML=Array.from({length:24},(_,i)=>{const t=ok.find(t=>t.slot===i+1);return t?(hit(t)?card(t):''):q?'':`<div class="card"><img src="banner.jpg" alt=""><h3>Slot ${i+1}: Empty</h3></div>`}).join('');
+  $('#others').innerHTML=d.teams.filter(t=>t.status!=='approved'&&hit(t)).map(card).join('')||'None.';
+  $('#bans').innerHTML=d.banned.map(b=>`<button data-a="unban" data-v="${esc(b)}">Unban ${esc(b.length===32?'device '+b.slice(0,6):b)}</button>`).join('')||'Nobody is banned.';
+}
+const send=async o=>{try{await api('admin',o);last='';refresh()}catch(x){err(x.message)}};
+function csv(){
+  const cell=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const rows=[['Slot','Team','Status','Phone','Transaction','Player','Username']].concat(data.teams.flatMap(t=>t.players.map(p=>[t.slot||'',t.name,t.status,t.phone,t.txn,p.real,p.cod])));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv'}));a.download='teams.csv';a.click();
+}
+let busy=false;
+async function refresh(){
+  if(busy)return;busy=true;
+  try{
+    const d=await api(inRoom?(pw?'admin':'me'):'board'),s=inRoom+JSON.stringify(d);
+    if(s!==last){last=s;
+      if(inRoom)await draw(d);else{$('#count').textContent=d.free;$('#regstate').textContent=d.open?'Registration is open.':'Registration is closed.'}
+    }
+  }catch(e){err(e.message);if(inRoom&&(e.s===401||e.s===403)){pw='';room(false)}}
+  busy=false;
+}
+const on=(s,f)=>$(s).onsubmit=async e=>{e.preventDefault();try{await f(e.target)}catch(x){err(x.message)}};
+on('#reg',async f=>{
+  const v=n=>f.elements.namedItem(n).value;
+  const d=await api('register',{name:v('team'),phone:v('phone'),email:v('email'),players:[...f.querySelectorAll('.card')].map(c=>({real:c.querySelector('.real').value,cod:c.querySelector('.cod').value}))});
+  full=localStorage.full=d.code+'.'+rand(16);location.href=d.url;
+});
+on('#lf',async()=>{const old=full;pw='';full=$('#code').value.trim();const[c,k]=full.split('.');full=c.toUpperCase()+(k?'.'+k.toLowerCase():'');try{await api('me')}catch(e){full=old;throw e}localStorage.full=full;$('#code').value='';room(true)});
+on('#af',async()=>{pw=$('#pw').value;try{await api('admin')}catch(e){pw='';throw e}$('#pw').value='';room(true)});
+on('#cf',async()=>{const t=$('#text').value,priv=$('#mode').value==='team';await api('chat',{private:priv,text:priv?await seal({t}):t});$('#text').value='';refresh()});
+$('#mode').onchange=()=>{last='';refresh()};
+$('#map').onclick=async e=>{const r=$('#map').getBoundingClientRect();try{await api('chat',{private:true,text:await seal({x:+((e.clientX-r.left)/r.width*100).toFixed(1),y:+((e.clientY-r.top)/r.height*100).toFixed(1)})});refresh()}catch(x){err(x.message)}};
+$('#out').onclick=()=>{if(!pw){full='';delete localStorage.full}pw='';room(false)};
+$('#room').onclick=e=>{
+  const b=e.target.dataset,a=b.a;if(!a||!pw)return;
+  if(a==='csv')return csv();
+  const o={action:a,team:b.t,player:b.p===''||b.p===undefined?null:+b.p,value:b.v};
+  const ask={move:'New slot number (1-24). A team already there swaps places.',rename:'New team name',editPlayer:'Type: real name, username'}[a];
+  if(ask){o.value=prompt(ask);if(!o.value)return}
+  else if(/kick|reject|delete|clear|unapprove/.test(a)&&!confirm('Are you sure? '+e.target.textContent))return;
+  send(o);
+};
+$('#amap').onclick=e=>{const r=$('#amap').getBoundingClientRect(),label=prompt('Marker label');if(label)send({action:'mark',value:label,x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100})};
+on('#nf',async()=>{await send({action:'notice',value:$('#notice').value});$('#notice').value=''});
+$('#find').oninput=()=>data&&drawAdmin(data);
+on('#df',async()=>{location.href=(await api('donate',{amount:$('#gift').value,name:$('#gname').value,email:$('#gmail').value})).url});
+document.addEventListener('click',async e=>{
+  if(e.target.dataset.g)$('#gift').value=e.target.dataset.g;
+  if(e.target.id==='paynow')try{location.href=(await api('pay',{})).url}catch(x){err(x.message)}
+});
+const ref=new URLSearchParams(location.search).get('reference');
+if(ref){history.replaceState(null,'','/');api('confirm',{reference:ref}).then(()=>{last='';refresh();err('Payment checked. Thank you.')},x=>err(x.message))}
+watch();setInterval(refresh,3000);
+if(full)api('me').then(()=>room(true),()=>refresh());else refresh();
+</script></html>
